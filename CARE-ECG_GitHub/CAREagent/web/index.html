@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>CAREagent · 心电判读工作台</title>
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/workspace.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/"
+        ><b class="brand-mark">∿</b>CARE<span>agent</span></a
+      ><span class="brand-caption">心电判读工作台</span>
+      <div class="connection">
+        <button id="languageToggle" class="quiet language-toggle" aria-label="切换语言">EN</button>
+        <button
+          id="toggleRecords"
+          class="quiet mobile-records"
+          aria-expanded="false"
+        >
+          记录
+        </button>
+        <i class="live-dot"></i><span id="serverStatus">正在连接</span
+        ><button id="aboutButton" class="quiet">关于</button>
+      </div>
+    </header>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <nav class="main-tabs" aria-label="工作区">
+          <button class="selected" data-view="workspace" id="workspaceTab"><span class="nav-index">01</span><span>波形与结果</span></button>
+          <button data-view="report" id="reportTab" disabled><span class="nav-index">02</span><span>判读报告</span><span id="reportBadge"></span></button>
+          <button data-view="chat" id="chatTab" disabled><span class="nav-index">03</span><span>AI 助手</span></button>
+        </nav>
+        <details class="import-panel" id="importPanel" open>
+        <summary>导入与选择记录</summary>
+        <h1>导入 ECG</h1>
+        <label class="upload-box" id="dropZone" for="files"
+          ><span class="upload-symbol">↥</span
+          ><strong id="fileLabel">拖放或选择波形文件</strong
+          ><span>HEA + MAT / DAT，或 NPZ</span
+          ><input id="files" type="file" multiple accept=".hea,.mat,.dat,.npz"
+        /></label>
+        <details class="format-help">
+          <summary>支持什么样的文件？</summary>
+          <p>
+            完整 12 导联，至少 10 秒，明确物理单位。每次一条记录，合计不超过 24
+            MB。NPZ 需含 signal [12,samples]、fs、leads、units。暂不支持图片和
+            PDF。
+          </p>
+        </details>
+        <div class="divider">选择记录</div>
+        <div id="demoCards" class="demo-cards"></div>
+        <select id="demo" aria-label="演示记录" hidden>
+          <option value="">请选择</option></select
+        ><button class="primary" id="analyze">开始分析 →</button>
+        </details>
+        <div id="inputError" class="error" role="alert" hidden></div>
+        <div id="progress" class="progress" role="status" hidden>
+          <i class="spinner"></i>
+          <div>
+            <strong>正在准备分析</strong><span id="progressText">读取波形</span>
+          </div>
+        </div>
+        <div class="history-head">
+          <span class="section-label">本次会话</span
+          ><span id="caseCount" class="count">0</span>
+        </div>
+        <div id="history" class="history">
+          <p class="tiny">暂无记录</p>
+        </div>
+      </aside>
+      <main>
+        <div class="page-heading">
+          <div>
+            <h2 id="pageTitle">心电判读</h2>
+            <p class="muted" id="caseMeta">导入记录后开始分析</p>
+          </div>
+          <span class="pill" id="inputMeta">等待记录</span>
+        </div>
+        <section id="welcome" class="welcome">
+          <div class="welcome-art" aria-hidden="true">
+            <svg viewBox="0 0 500 110">
+              <path
+                d="M0 60H95L110 48 126 62H172L186 80 202 9 223 101 240 60H280Q305 19 335 60H500"
+              />
+            </svg>
+          </div>
+          <h2>从波形，到清晰的报告。</h2>
+          <p>导入 ECG，查看结果，向 AI 追问。</p>
+        </section>
+        <section id="resultArea" hidden>
+          <div class="summary-grid">
+            <button class="summary-tile" id="summaryPred">
+              <span>模型提示</span><strong id="statPred">—</strong
+              ><small>达到各标签保存阈值</small></button
+            ><button class="summary-tile amber" id="summaryReview">
+              <span>待人工复核</span><strong id="statReview">—</strong
+              ><small>测量差异与未完成核查</small></button
+            ><button class="summary-tile" id="summaryQuality">
+              <span>质量标记导联</span><strong id="statQuality">—</strong
+              ><small>启发式筛查，非质量评级</small></button
+            ><button class="summary-tile" id="summaryMeasure">
+              <span>可用 QRS 测量</span><strong id="statMeasure">—</strong
+              ><small>独立单导联自动测量</small>
+            </button>
+          </div>
+          <div id="workspaceView" class="work-grid">
+            <div class="wave-column">
+              <article class="card waveform-card">
+                <div class="card-head">
+                  <div>
+                    <h3>原始心电波形</h3>
+                  </div>
+                  <span class="pill subtle">mV / 秒</span>
+                </div>
+                <div class="wave-toolbar">
+                  <div class="segmented">
+                    <button id="allLeads" class="selected">12 导联</button
+                    ><button id="focusLeads">重点 3 导联</button
+                    ><button id="singleLead">单导联</button>
+                  </div>
+                  <label
+                    >窗口
+                    <select id="seconds">
+                      <option value="2">2 秒</option>
+                      <option value="5" selected>5 秒</option>
+                      <option value="10">10 秒</option>
+                    </select></label
+                  ><label
+                    >幅度
+                    <select id="range">
+                      <option value="1">±1 mV</option>
+                      <option value="2.5" selected>±2.5 mV</option>
+                      <option value="5">±5 mV</option>
+                      <option value="10">±10 mV</option>
+                    </select></label
+                  >
+                </div>
+                <div
+                  class="lead-selector"
+                  id="leadSelector"
+                  aria-label="选择导联"
+                ></div>
+                <p class="context-note" id="contextNote">拖动平移 · 滚轮缩放</p>
+                <div id="waveContainer" class="wave-container">
+                  <canvas
+                    id="wave"
+                    tabindex="0"
+                    aria-label="ECG 波形；左右方向键平移，点击选中导联；下方滑块可调整时间"
+                  ></canvas>
+                  <div id="waveTooltip" class="wave-tooltip" hidden></div>
+                </div>
+                <div class="time-navigation">
+                  <button
+                    id="panLeft"
+                    class="icon-button"
+                    aria-label="向前半个窗口"
+                  >
+                    ←</button
+                  ><input
+                    type="range"
+                    id="timeStart"
+                    min="0"
+                    max="5"
+                    step="0.02"
+                    value="0"
+                    aria-label="波形起始时间"
+                  /><button
+                    id="panRight"
+                    class="icon-button"
+                    aria-label="向后半个窗口"
+                  >
+                    →</button
+                  ><output id="timeLabel">0.00–5.00 s</output>
+                </div>
+                <div class="beat-toolbar">
+                  <label
+                    >定位导联
+                    <select id="leadPick" aria-label="测量导联"></select></label
+                  ><button id="prevBeat" class="secondary">上一搏</button
+                  ><button id="nextBeat" class="secondary">下一搏</button
+                  ><span id="beatInfo" class="tiny">选择导联查看 QRS 边界</span>
+                </div>
+                <div class="wave-foot">
+                  <span
+                    ><i class="boundary-key"></i> 阴影为工具测得的 QRS
+                    起止</span
+                  ><span id="clipped" class="clipped"></span>
+                </div>
+              </article>
+              <article class="card execution-card" id="executionCard">
+                <div class="card-head"><h3>执行轨迹</h3><button class="quiet" id="openAudit">完整日志 →</button></div>
+                <ol id="executionLog" class="execution-log"></ol>
+              </article>
+              <article class="card" id="measurementCard">
+                <div class="card-head">
+                  <div>
+                    <h3>跨导联测量对照</h3>
+                  </div>
+                  <span class="pill subtle">点击定位波形</span>
+                </div>
+                <div id="measurements" class="measurement-grid"></div>
+                <details class="compact-details">
+                  <summary>测量说明</summary>
+                  <p>
+                    单导联 QRS 中位时限，共同 0–250 ms 坐标，不能替代临床全局
+                    QRS。
+                  </p>
+                </details>
+              </article>
+              <article class="card" id="qualityCard">
+                <div class="card-head">
+                  <div>
+                    <h3>12 导联质量概览</h3>
+                  </div>
+                  <span id="qualitySummary" class="tiny"></span>
+                </div>
+                <div id="qualityRows" class="quality-map"></div>
+                <div id="qualityDetail" class="quality-detail">
+                  点击导联查看详情
+                </div>
+                <details class="compact-details">
+                  <summary>质量标记说明</summary>
+                  <p>
+                    ○ 未触发本轮规则　△ 有标记。未标记不代表已确认质量合格。
+                  </p>
+                </details>
+              </article>
+            </div>
+            <div class="evidence-column">
+              <div id="modelConclusion" class="model-conclusion"></div>
+              <details class="card" id="predictionCard">
+                <summary class="card-head">
+                  <div>
+                    <h3>
+                      分数与阈值 <span id="triggerCount" class="count"></span>
+                    </h3>
+                  </div>
+                </summary>
+                <label class="checkbox-label"
+                  ><input type="checkbox" id="showAll" /> 查看全部 44
+                  个标签</label
+                >
+                <div id="predictions" class="predictions"></div>
+                <details class="compact-details">
+                  <summary>分数与阈值</summary>
+                  <p>
+                    百分比为 CARE 原始分数 × 100，竖线为各标签源验证阈值。它不是患病概率或病情严重程度；多个标签可同时触发，分数无需合计 100%。
+                  </p>
+                </details>
+              </details>
+              <article class="card history-status-card" id="historyStatusCard" hidden>
+                <div class="card-head"><h3>相关病史</h3><span id="historyStatusLabel" class="pill subtle"></span></div>
+                <p id="historyStatusDescription" class="muted small"></p>
+                <button id="openHistory" class="secondary full">填写问卷</button>
+              </article>
+              <article class="card review-card" id="reviewCard">
+                <div class="card-head">
+                  <div>
+                    <h3>需要关注的证据</h3>
+                  </div>
+                  <span class="review-dot"></span>
+                </div>
+                <div id="reviewItems"></div>
+                <button class="secondary full" id="openReport">
+                  查看完整报告 →
+                </button>
+              </article>
+            </div>
+          </div>
+          <section id="reportView" hidden>
+            <div class="report-layout">
+              <article class="card report-paper">
+                <div class="report-paper-heading">
+                  <div class="brand">CARE<span>agent</span></div>
+                  <span class="section-label">ECG REVIEW REPORT</span>
+                </div>
+                <h2>心电辅助判读报告</h2>
+                <div id="reportMode" class="report-mode">规则模板报告</div>
+                <div id="reportSummary" class="report-summary"></div>
+                <section id="questionnaireAppendix" class="questionnaire-appendix" hidden></section>
+                <details class="compact-details report-original">
+                  <summary>查看报告正文</summary>
+                  <pre id="reportText" class="report-text" data-verbatim></pre>
+                </details>
+              </article>
+              <aside class="report-tools card">
+                <h3>报告操作</h3>
+                <button id="exportHtml" class="primary" disabled>
+                  下载可视化报告 ↓</button
+                ><button id="copyReport" class="secondary full">
+                  复制报告正文</button
+                ><span id="copyStatus" role="status" class="tiny"></span
+                ><button id="exportJson" class="quiet full" disabled>
+                  下载证据 JSON
+                </button>
+                <hr />
+                <h3>AI 整理</h3>
+                <p id="llmStatus" class="muted small">读取配置中</p>
+                <button id="llm" class="secondary full" disabled>
+                  整理报告
+                </button>
+                <button id="reportToChat" class="quiet full">
+                  向 AI 追问 →
+                </button>
+              </aside>
+            </div>
+          </section>
+          <section id="chatView" hidden>
+            <div class="chat-layout">
+              <article class="chat-panel card">
+                <div class="chat-head">
+                  <div>
+                    <h3>报告对话</h3>
+                    <span id="chatModel" class="tiny">Qwen3-8B</span>
+                  </div>
+                  <button id="clearChat" class="quiet">清空对话</button>
+                </div>
+                <div
+                  id="chatMessages"
+                  class="chat-messages"
+                  role="log"
+                  aria-live="polite"
+                ></div>
+                <div class="chat-suggestions" id="chatSuggestions">
+                  <button data-question="请用通俗的语言解释这份报告的重点。">
+                    解读报告</button
+                  ><button data-question="哪些结果需要人工复核，为什么？">
+                    复核重点</button
+                  ><button data-question="这些 QRS 测量差异意味着什么？">
+                    解释测量
+                  </button>
+                </div>
+                <form id="chatForm" class="chat-composer">
+                  <label class="sr-only" for="chatInput">向 AI 提问</label
+                  ><textarea
+                    id="chatInput"
+                    rows="2"
+                    maxlength="1200"
+                    placeholder="问问这份报告…"
+                  ></textarea
+                  ><button
+                    id="sendChat"
+                    class="primary"
+                    type="submit"
+                    aria-label="发送问题"
+                  >
+                    发送 ↑
+                  </button>
+                </form>
+                <div id="chatStatus" class="chat-status" role="status"></div>
+              </article>
+              <aside class="card chat-context">
+                <h3>当前报告</h3>
+                <div id="chatContext"></div>
+                <button id="chatToReport" class="secondary full">
+                  查看报告 →</button
+                ><button id="chatToWave" class="quiet full">查看波形</button>
+              </aside>
+            </div>
+          </section>
+          <details class="advanced" id="advancedAudit">
+            <summary>查看工具轨迹与模型信息</summary>
+            <div class="advanced-grid">
+              <ol id="trace" class="trace"></ol>
+              <div>
+                <p id="modelStatus"></p>
+                <p>权重 SHA256</p>
+                <code id="modelHash"></code>
+                <pre id="auditText"></pre>
+              </div>
+            </div>
+          </details>
+        </section>
+        <footer class="page-footer">
+          <span>CAREagent</span>
+        </footer>
+      </main>
+    </div>
+    <dialog id="questionnaireDialog" class="questionnaire-dialog">
+      <div class="dialog-head"><div><span class="section-label" id="questionnaireEyebrow">PATIENT HISTORY</span><h2 id="questionnaireTitle">相关病史补充</h2></div><div class="questionnaire-head-actions"><button id="questionnaireLanguage" class="quiet language-toggle">EN</button><button id="closeQuestionnaire" class="quiet" aria-label="关闭">×</button></div></div>
+      <p id="questionnaireIntro" class="muted">根据模型提示选择性补充，所有问题均可跳过。</p>
+      <div id="questionnaireForm"></div>
+      <div class="questionnaire-actions"><span id="questionnaireStatus" class="tiny"></span><button id="skipQuestionnaire" class="quiet">稍后填写</button><button id="saveQuestionnaire" class="primary">保存问卷</button></div>
+    </dialog>
+    <dialog id="aboutDialog">
+      <h2>关于 CAREagent</h2>
+      <p>
+        CARE 使用冻结权重提供 44 标签候选结果。Agent
+        按规则调用质量与生理测量工具，将结果整理为可追溯报告。
+      </p>
+      <p>
+        当前为研究原型，测量与核查规则尚未完成临床验证。网页使用单个 seed 42
+        模型，不代表论文中的三种子平均成绩。
+      </p>
+      <p>
+        记录只保存在本地服务内存；重启后清除。未连接语言模型时，报告由规则模板生成。
+      </p>
+      <p>
+        AI 对话仅解释当前记录，回答可能出错；CARE
+        原始结果始终保留。模型分数不是患病概率，自动测量与核查规则尚未完成临床验证，不构成确诊或治疗建议。
+      </p>
+      <p>内置记录来自此前已评价的公开 PTB-XL 数据，不作为新增验证结果。</p>
+      <button id="closeAbout" class="primary">知道了</button>
+    </dialog>
+    <script src="/i18n.js"></script>
+    <script src="/app.js"></script>
+    <script src="/chat.js"></script>
+    <script src="/questionnaire.js"></script>
+  </body>
+</html>

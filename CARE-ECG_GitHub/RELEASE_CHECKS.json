@@ -1,0 +1,213 @@
+{
+  "architecture": {
+    "architecture_regression": [
+      {
+        "classes": 5,
+        "variant": "full",
+        "parameters": 736464,
+        "exact_initialization": true,
+        "exact_forward": true
+      },
+      {
+        "classes": 5,
+        "variant": "backbone",
+        "parameters": 507520,
+        "exact_initialization": true,
+        "exact_forward": true
+      },
+      {
+        "classes": 5,
+        "variant": "no_beat",
+        "parameters": 665616,
+        "exact_initialization": true,
+        "exact_forward": true
+      },
+      {
+        "classes": 5,
+        "variant": "no_rhythm",
+        "parameters": 644944,
+        "exact_initialization": true,
+        "exact_forward": true
+      },
+      {
+        "classes": 5,
+        "variant": "no_explicit_voltage",
+        "parameters": 713680,
+        "exact_initialization": true,
+        "exact_forward": true
+      },
+      {
+        "classes": 5,
+        "variant": "no_interval",
+        "parameters": 727760,
+        "exact_initialization": true,
+        "exact_forward": true
+      },
+      {
+        "classes": 5,
+        "variant": "shared_gate",
+        "parameters": 736464,
+        "exact_initialization": true,
+        "exact_forward": true
+      },
+      {
+        "classes": 5,
+        "variant": "generic_capacity",
+        "parameters": 736304,
+        "exact_initialization": true,
+        "exact_forward": true
+      },
+      {
+        "classes": 23,
+        "variant": "full",
+        "parameters": 754847,
+        "exact_initialization": true,
+        "exact_forward": true
+      },
+      {
+        "classes": 23,
+        "variant": "backbone",
+        "parameters": 509847,
+        "exact_initialization": true,
+        "exact_forward": true
+      },
+      {
+        "classes": 23,
+        "variant": "no_beat",
+        "parameters": 681695,
+        "exact_initialization": true,
+        "exact_forward": true
+      },
+      {
+        "classes": 23,
+        "variant": "no_rhythm",
+        "parameters": 661023,
+        "exact_initialization": true,
+        "exact_forward": true
+      },
+      {
+        "classes": 23,
+        "variant": "no_explicit_voltage",
+        "parameters": 732063,
+        "exact_initialization": true,
+        "exact_forward": true
+      },
+      {
+        "classes": 23,
+        "variant": "no_interval",
+        "parameters": 746143,
+        "exact_initialization": true,
+        "exact_forward": true
+      },
+      {
+        "classes": 23,
+        "variant": "shared_gate",
+        "parameters": 754847,
+        "exact_initialization": true,
+        "exact_forward": true
+      },
+      {
+        "classes": 23,
+        "variant": "generic_capacity",
+        "parameters": 754566,
+        "exact_initialization": true,
+        "exact_forward": true
+      },
+      {
+        "classes": 44,
+        "variant": "full",
+        "parameters": 776288,
+        "exact_initialization": true,
+        "exact_forward": true
+      },
+      {
+        "classes": 44,
+        "variant": "backbone",
+        "parameters": 512556,
+        "exact_initialization": true,
+        "exact_forward": true
+      },
+      {
+        "classes": 44,
+        "variant": "no_beat",
+        "parameters": 700448,
+        "exact_initialization": true,
+        "exact_forward": true
+      },
+      {
+        "classes": 44,
+        "variant": "no_rhythm",
+        "parameters": 679776,
+        "exact_initialization": true,
+        "exact_forward": true
+      },
+      {
+        "classes": 44,
+        "variant": "no_explicit_voltage",
+        "parameters": 753504,
+        "exact_initialization": true,
+        "exact_forward": true
+      },
+      {
+        "classes": 44,
+        "variant": "no_interval",
+        "parameters": 767584,
+        "exact_initialization": true,
+        "exact_forward": true
+      },
+      {
+        "classes": 44,
+        "variant": "shared_gate",
+        "parameters": 776288,
+        "exact_initialization": true,
+        "exact_forward": true
+      },
+      {
+        "classes": 44,
+        "variant": "generic_capacity",
+        "parameters": 776400,
+        "exact_initialization": true,
+        "exact_forward": true
+      }
+    ],
+    "candidate_detector_exact": true,
+    "retained_44_label_checkpoint_exact_forward": true,
+    "retained_checkpoint_not_copied_to_release": true
+  },
+  "pipeline": {
+    "folder_and_zip_preprocessing_match": true,
+    "all_retained_ptbxl_label_mappings_exact": true,
+    "cpu_training_epoch": true,
+    "fixed_threshold_test_evaluation": true,
+    "single_record_inference_44_labels": true,
+    "versions": {
+      "torch": "2.7.1+cu118",
+      "numpy": "1.26.4",
+      "scipy": "1.15.3",
+      "pandas": "2.3.3",
+      "scikit-learn": "1.7.2",
+      "wfdb": "4.3.1",
+      "neurokit2": "0.3.0",
+      "requests": "2.32.5",
+      "setuptools": "80.9.0"
+    }
+  },
+  "web": {
+    "ui_starts_without_weights": true,
+    "missing_weights_fail_explicitly": true,
+    "static_assets_served": true,
+    "browser_dom_language_and_upload_verified": true,
+    "retained_local_checkpoint_inference_44_labels": true,
+    "crbbb_candidate_triggered": true,
+    "questionnaire_and_language_preserve_prediction": true,
+    "html_json_export": true,
+    "no_llm_required_for_reports": true,
+    "local_weights_not_copied_to_release": true
+  },
+  "unit_tests": {
+    "passed": 13,
+    "command": "python -m unittest discover -s tests -v"
+  },
+  "editable_install": true,
+  "wheel_build": true
+}

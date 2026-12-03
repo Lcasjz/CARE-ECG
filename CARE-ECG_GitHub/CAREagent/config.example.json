@@ -1,0 +1,10 @@
+{
+  "llm": {
+    "enabled": false,
+    "provider": "ollama",
+    "base_url": "http://127.0.0.1:11434",
+    "model": "REPLACE_WITH_LOCAL_MODEL_NAME",
+    "api_key_env": "CAREAGENT_LLM_API_KEY",
+    "timeout_seconds": 90
+  }
+}

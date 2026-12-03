@@ -1,0 +1,10 @@
+{
+  "repository": "https://github.com/helme/ecg_ptbxl_benchmarking",
+  "license": "GPL-3.0",
+  "adaptation_date": "2026-12-03",
+  "changes": "Relative imports and local PyTorch equivalents for fastai-v1 helpers; backbone retained.",
+  "upstream_snapshot_sha256": {
+    "inception1d.py": "82da3da4419830d1699c023738db302c1bafe55927be9e48811e27fab442ccd4",
+    "basic_conv1d.py": "c802ee9aedf00ae7f4f2395d60ad8b5177fde5647d976538c49b7936275561ef"
+  }
+}
